@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أنا وإنتِ</title>
+<meta name="claude:search" content="A two-player question card game in Egyptian Arabic for couples to get to know each other. Each player enters their name, picks a section such as who-of-us, getting to know you, what-if, has-it-happened, and us-and-tomorrow, and flips random cards that never repeat for that name. Looks like a cream question card on a dark red speckled board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender and playful, a game for two on a call
+   IDEA the printed question card resting on a red speckled board, like the reference decks
+   PICTURE the board with one large cream card that flips to the next question
+   COLOUR deep maroon ground, red board, cream card, near-black ink, soft rose accent
+   TYPE Almarai 800 for questions and titles, Almarai 400/700 for everything else
+   LAYOUT one column: names line, section chips, board with card, buttons; same on phone */
+:root{color-scheme:dark;--bg:#3d080d;--board:#7c121a;--strip:#5a0c12;--card:#f4ebd8;--ink:#1b1212;--lt:#f8efe6;--mut:#e2c3bf;--rose:#f4a3a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--lt);font:16px/1.55 Almarai,Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit}
+.app{max-width:760px;margin:0 auto;padding:18px max(16px,4vw) 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(30px,6vw,40px);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.who{color:var(--mut);font-size:15px}
+.link{background:none;border:0;color:var(--rose);text-decoration:underline;cursor:pointer;padding:6px 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--lt) 35%,transparent);background:transparent;color:var(--lt);cursor:pointer;font-weight:700;font-size:15px}
+.chip span{font-weight:400;opacity:.75;margin-inline-start:6px}
+.chip[aria-pressed=true]{background:var(--card);color:var(--board);border-color:var(--card)}
+.chip:disabled{opacity:.4;cursor:default}
+.board{position:relative;background:var(--board);border-radius:6px;padding:clamp(34px,7vw,60px) clamp(14px,4vw,40px);box-shadow:inset 0 0 0 10px var(--strip),0 18px 40px -20px #000;overflow:hidden;perspective:1200px}
+.board::before,.board::after{content:"";position:absolute;inset-inline:0;height:12px;background:#1b0507;opacity:.55}
+.board::before{top:22px}.board::after{bottom:22px}
+.dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;background:var(--card);color:var(--ink);border:3px solid #120708;box-shadow:6px 6px 0 #120708;min-height:clamp(230px,42vh,330px);padding:20px clamp(16px,4vw,34px) 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;transform:rotate(-1deg);cursor:pointer;transform-origin:center}
+.card.flip{animation:flip .45s ease-out}
+@keyframes flip{0%{transform:rotate(-1deg) rotateY(90deg)}100%{transform:rotate(-1deg) rotateY(0)}}
+@media (prefers-reduced-motion:reduce){.card.flip{animation:none}}
+.num{font-weight:800;font-size:17px}
+.sec{font-size:14px;color:#7c121a;font-weight:700}
+.q{font-weight:800;font-size:clamp(22px,4.6vw,32px);line-height:1.45;margin:14px 0;text-wrap:balance}
+.from{font-size:14px;color:#5b4a47}
+.back .q{color:#7c121a}
+.controls{display:flex;gap:10px}
+.btn{min-height:52px;border-radius:12px;border:0;cursor:pointer;font-weight:800;font-size:18px;padding:0 18px}
+.btn:focus-visible,.chip:focus-visible,.link:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.next{flex:1;background:var(--card);color:var(--board)}
+.prev{background:transparent;color:var(--lt);border:1.5px solid color-mix(in srgb,var(--lt) 40%,transparent)}
+.prev:disabled{opacity:.35;cursor:default}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:15px}
+.bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--lt) 18%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rose);width:0;transition:width .3s}
+.start .card{cursor:default;justify-content:center;gap:14px;transform:rotate(-1deg)}
+.start h2{margin:0;font-size:clamp(24px,5vw,30px);font-weight:800}
+.start p{margin:0;color:#5b4a47;max-width:34ch}
+.field{width:100%;max-width:340px;text-align:start}
+.field label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.field input{width:100%;min-height:48px;font-size:17px;padding:8px 12px;border:2px solid #120708;border-radius:8px;background:#fffaf0;color:var(--ink)}
+.go{background:var(--board);color:var(--card);width:100%;max-width:340px}
+.err{color:#a3141d;font-size:14px;min-height:1.2em}
+.dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg div{background:var(--card);color:var(--ink);border:3px solid #120708;box-shadow:6px 6px 0 #120708;padding:22px;max-width:360px;text-align:center}
+.dlg p{margin:0 0 16px;font-weight:700}
+.dlg .row{display:flex;gap:10px;justify-content:center}
+.dlg .yes{background:var(--board);color:var(--card)}
+.dlg .no{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>أنا وإنتِ</h1>
+    <div id="playerBox" hidden><span class="who" id="who"></span> · <button class="link" id="change">مش أنا؟ غيّر الاسم</button></div>
+  </header>
+
+  <section id="startView" class="start">
+    <div class="board"><svg class="dots" aria-hidden="true"></svg>
+      <form class="card" id="startForm" novalidate>
+        <h2>يلا نتعرف أكتر</h2>
+        <p>اكتب اسمك واسم اللي بتلعب معاه. الأسئلة اللي تطلعلك مش هتتكرر تاني لنفس الاسم.</p>
+        <div class="field"><label for="me">اسمك</label><input id="me" autocomplete="off" maxlength="30"></div>
+        <div class="field"><label for="partner">بتلعب مع مين؟</label><input id="partner" autocomplete="off" maxlength="30"></div>
+        <div class="err" id="err"></div>
+        <button class="btn go" type="submit">يلا نبدأ</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="gameView" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="chips" id="chips" role="group" aria-label="الأقسام"></div>
+      <div class="board"><svg class="dots" aria-hidden="true"></svg>
+        <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+      </div>
+      <div class="controls">
+        <button class="btn prev" id="prev">رجوع</button>
+        <button class="btn next" id="next">اللي بعده</button>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="foot"><span id="count"></span><button class="link" id="reset">ابدأ من الأول</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="dlg" id="dlg" hidden><div>
+  <p id="dlgText"></p>
+  <div class="row"><button class="btn yes" id="dlgYes">أيوه، ابدأ من الأول</button><button class="btn no" id="dlgNo">لا</button></div>
+</div></div>
+
+<script>
+{
+const SECTIONS=[
+ {k:'who',n:'مين فينا؟',q:[
+  'مين فينا اللي بيصالح الأول بعد الخناقة؟',
+  'مين فينا اللي بيتقمص أسرع؟',
+  'مين فينا اللي هيتكسف أكتر أول ما نشوف بعض وش لوش؟',
+  'مين فينا اللي بينام في نص الكلام؟',
+  'مين فينا اللي بيقول "أنا كويس" وهو مش كويس؟',
+  'مين فينا اللي بيفتكر التفاصيل الصغيرة أكتر؟',
+  'مين فينا اللي بيفكر بعقله أكتر، ومين بقلبه؟',
+  'مين فينا اللي عنده صبر أكتر؟',
+  'مين فينا اللي هيعيط الأول لو اتفرجنا على فيلم حزين؟',
+  'مين فينا اللي بيغير أكتر؟',
+  'مين فينا اللي هيقنع أهله أسرع؟',
+  'مين فينا اللي هيقول "بحبك" الأول في الكول ده؟']},
+ {k:'know',n:'تعارف',q:[
+  'إيه أكتر حاجة الناس بتفهمها غلط عنك أول ما يعرفوك؟',
+  'إيه أكتر حاجة كنت بتحبها/ي وإنت صغير/ة، ولسه نفسك فيها لحد دلوقتي؟',
+  'إيه أكتر موقف حسيت فيه إنك فخور/ة بنفسك بجد؟',
+  'وصف/ي نفسك بـ ٣ كلمات، وأنا هوصفك بـ ٣… ونقارن.',
+  '٣ صفات لو لقيتهم في حد بتبعد عنه على طول؟',
+  'موضوع لو اتفتح مش هتقدر/ي تمسك/ي دموعك؟',
+  'إيه حاجة نفسك تعملها في حياتك ومحدش يعرفها لحد دلوقتي؟',
+  'إيه أكتر حاجة بتخوفك بجد؟ (مش صراصير 😂)',
+  'لما بتبقى/ي متضايق/ة ومحدش جنبك، بتعمل/ي إيه؟',
+  'إيه أكتر حاجة اتغيرت فيك في آخر سنتين؟',
+  'مين أكتر شخص أثر في شخصيتك، وليه؟',
+  'إيه الحركة اللي لو عملتها تحس/ي فعلاً إني بحبك؟',
+  'الغلطان يستاهل كام فرصة؟',
+  'تفتكر/ي الإنسان ممكن يتغير عشان حد؟']},
+ {k:'law',n:'لو…',star:[6,7,8,9,10,11],q:[
+  'لو دي آخر ٥ دقايق نكلم فيها بعض، هتقولي إيه؟',
+  'لو عشت/ي يوم واحد مكاني (في هولندا / في بورسعيد وباص سينا 😂)، أول حاجة هتعملها إيه؟',
+  'لو عندنا يوم كامل في مصر من غير أي قيود، نقضيه إزاي من الصبح لبالليل؟',
+  'لو اتخانقنا وأنا الغلطان/ة بس مش راضي/ة أعترف، هتتصرف/ي إزاي؟',
+  'لو لقيتني ساكت/ة ومش على طبيعتي، تحب/ي أعمل إيه؟',
+  'لو بعدنا عن بعض فترة، إيه أكتر حاجة هتوحشك فيّا؟',
+  'لو سمعت/ي حد بيتكلم عني وحش قدامك، هتعمل/ي إيه؟',
+  'لو اكتشفت/ي إني مخبي/ة عنك حاجة صغيرة، رد فعلك هيبقى إيه؟',
+  'لو أهلك رفضوا في الأول، هتعمل/ي إيه؟',
+  'لو رجعنا لأول يوم كلمنا فيه بعض، هتغير/ي حاجة؟',
+  'لو كسبنا مليون يورو بكرة، أول ٣ حاجات هنعملها؟',
+  'لو لازم نعيش في بلد غير مصر وهولندا، هتختار/ي أنهي بلد وليه؟']},
+ {k:'ever',n:'حصلت قبل كده؟',q:[
+  'حصل وفضلت/ي باصص/ة في صورة ليّا وقت طويل؟',
+  'حصل وزعلت/ي مني ومقولتش؟',
+  'حصل وغرت/ي عليّا ومبينتش؟',
+  'حصل وعملت/ي نفسك مش واخد/ة بالك من حاجة وإنت واخد/ة بالك؟',
+  'حصل وسمعت/ي أغنية وفكرتك بيّا؟ أنهي أغنية؟',
+  'حصل وقريت/ي الشات بتاعنا من الأول؟',
+  'حصل وحكيت/ي عني لحد؟ قولت/ي إيه؟',
+  'حصل واتخيلت/ي أول مرة هنشوف بعض فيها؟ اتخيلتها إزاي؟',
+  'حصل وفكرت/ي إن الموضوع ده ممكن ميكملش؟ ليه؟']},
+ {k:'us',n:'إحنا وبكرة',q:[
+  'وقت المشاكل: نتكلم على طول، ولا كل واحد ياخد وقته ونرجع؟',
+  'برأيك الخيانة بتبدأ من فين؟ فكر؟ نظرة؟ كلام؟ فعل؟',
+  'إيه الخط الأحمر بالنسبالك في أي علاقة؟',
+  'إيه اللي محتاجه مني عشان تحس/ي بالأمان وإحنا بعيد عن بعض؟',
+  'الأهل: لحد فين ليهم رأي في حياتنا؟',
+  'الشغل والسفر بعد الجواز: رأيك إيه؟',
+  'شكل يومنا العادي بعد الجواز في دماغك عامل إزاي؟',
+  'عايز/ة كام طفل، وإيه أهم حاجة عايز/ة تربيهم عليها؟',
+  'ليه اخترتني من بين كل الناس؟']}
+];
+const CARDS=[];
+SECTIONS.forEach(s=>s.q.forEach((t,i)=>CARDS.push({id:s.k+(i+1),k:s.k,sec:s.n,t,w:(s.star||[]).includes(i)?3:1})));
+const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const $=id=>document.getElementById(id);
+
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const norm=s=>s.trim().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+const keyOf=name=>'anaWenti:'+norm(name);
+
+let P=null; // {me,partner,shown:[ids],pos,cat,faceDown}
+const save=()=>{if(P)store.set(keyOf(P.me),P)};
+
+// speckled board texture
+document.querySelectorAll('.dots').forEach(svg=>{
+  let s=7,r=()=>(s=s*16807%2147483647)/2147483647,h='';
+  for(let i=0;i<170;i++)h+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(r()*1.6+.4).toFixed(2)}" fill="${r()>.5?'#f4ebd8':'#1b0507'}" opacity="${(r()*.25+.08).toFixed(2)}"/>`;
+  svg.innerHTML=h;
+});
+
+function startView(){
+  $('startView').hidden=false;$('gameView').hidden=true;$('playerBox').hidden=true;
+  const last=store.get('anaWenti:last')||{};
+  $('me').value=last.me||'';$('partner').value=last.partner||'';$('err').textContent='';
+}
+function begin(me,partner){
+  const saved=store.get(keyOf(me));
+  P=saved&&Array.isArray(saved.shown)?saved:{shown:[],pos:-1,cat:'all',faceDown:true};
+  P.shown=P.shown.filter(id=>BY[id]);
+  if(P.pos>=P.shown.length)P.pos=P.shown.length-1;
+  P.me=me.trim();P.partner=partner.trim();
+  store.set('anaWenti:last',{me:P.me,partner:P.partner});
+  save();
+  $('startView').hidden=true;$('gameView').hidden=false;$('playerBox').hidden=false;
+  render(false);
+}
+const inCat=c=>P.cat==='all'||c.k===P.cat;
+const left=k=>CARDS.filter(c=>(k==='all'||c.k===k)&&!P.shown.includes(c.id));
+
+function draw(){
+  const pool=left(P.cat);
+  if(!pool.length){P.faceDown=true;save();render(false);return}
+  let total=pool.reduce((a,c)=>a+c.w,0),x=Math.random()*total,pick=pool[pool.length-1];
+  for(const c of pool){x-=c.w;if(x<0){pick=c;break}}
+  P.shown.push(pick.id);P.pos=P.shown.length-1;P.faceDown=false;save();render(true);
+}
+function next(){
+  if(!P.faceDown&&P.pos<P.shown.length-1){P.pos++;save();render(true);return}
+  draw();
+}
+function prev(){
+  if(P.faceDown&&P.pos>=0){P.faceDown=false;save();render(true);return}
+  if(P.pos>0){P.pos--;P.faceDown=false;save();render(true)}
+}
+
+function render(anim){
+  $('who').textContent=`${P.me} مع ${P.partner}`;
+  const chips=[{k:'all',n:'الكل'},...SECTIONS];
+  $('chips').innerHTML=chips.map(s=>{
+    const n=left(s.k).length;
+    return `<button class="chip" data-k="${s.k}" aria-pressed="${P.cat===s.k}">${s.n}<span>${n}</span></button>`;
+  }).join('');
+  const card=$('card');card.innerHTML='';card.classList.remove('back');
+  const add=(cls,txt)=>{const d=document.createElement('div');d.className=cls;d.textContent=txt;card.appendChild(d)};
+  const secName=P.cat==='all'?'الكل':SECTIONS.find(s=>s.k===P.cat).n;
+  if(P.faceDown||P.pos<0){
+    card.classList.add('back');
+    const empty=!left(P.cat).length;
+    const allDone=!left('all').length;
+    add('num',allDone?'خلصتوا كل الأسئلة 🎉':empty?'خلصتوا القسم ده 🎉':'اسحب كارت');
+    add('q',allDone?'شكراً إنكم لعبتوا مع بعض ❤️':empty?'اختار قسم تاني من فوق':`دوس هنا عشان تسحب كارت من «${secName}»`);
+    add('from',`${left(P.cat).length} كارت فاضل`);
+  }else{
+    const c=BY[P.shown[P.pos]];
+    add('num',`السؤال ${P.pos+1}`);
+    add('sec',c.sec);
+    add('q',c.t);
+    add('from',`من ${P.me} إلى ${P.partner}`);
+  }
+  if(anim){card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip')}
+  $('prev').disabled=!(P.pos>0||(P.faceDown&&P.pos>=0));
+  const seen=P.shown.length;
+  $('count').textContent=`شُفت ${seen} من ${CARDS.length} سؤال`;
+  $('barFill').style.width=(seen/CARDS.length*100)+'%';
+  $('next').disabled=P.faceDown&&!left(P.cat).length;
+}
+
+$('startForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const me=$('me').value,pa=$('partner').value;
+  if(!me.trim()||!pa.trim()){$('err').textContent='اكتب الاسمين الأول';return}
+  begin(me,pa);
+});
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  P.cat=b.dataset.k;
+  const cur=P.pos>=0&&BY[P.shown[P.pos]];
+  if(!(cur&&inCat(cur)&&!P.faceDown&&P.pos===P.shown.length-1))P.faceDown=true;
+  save();render(true);
+});
+$('card').addEventListener('click',()=>{if(P.faceDown)draw()});
+$('card').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&P.faceDown){e.preventDefault();draw()}});
+$('next').addEventListener('click',next);
+$('prev').addEventListener('click',prev);
+$('change').addEventListener('click',startView);
+$('reset').addEventListener('click',()=>{$('dlgText').textContent=`متأكد؟ كل الأسئلة اللي ${P.me} شافها هترجع تاني.`;$('dlg').hidden=false;$('dlgNo').focus()});
+$('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true});
+$('dlgYes').addEventListener('click',()=>{P.shown=[];P.pos=-1;P.faceDown=true;P.cat='all';save();$('dlg').hidden=true;render(true)});
+document.addEventListener('keydown',e=>{
+  if(!$('dlg').hidden&&e.key==='Escape')$('dlg').hidden=true;
+  if($('gameView').hidden||!$('dlg').hidden||e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft')next();
+  if(e.key==='ArrowRight')prev();
+});
+
+startView();
+}
+</script>
+</body>
+</html>
